@@ -1,3 +1,4 @@
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="tsx">
 import type { UploadFileInfo } from 'naive-ui';
 import { NButton, NEllipsis, NModal, NPopconfirm, NProgress, NTag, NUpload } from 'naive-ui';
@@ -111,7 +112,7 @@ const { columns, columnChecks, data, getData, loading } = useTable({
     },
     {
       key: 'isPublic',
-      title: '是否公开',
+      title: '可见范围',
       width: 100,
       render: row => (row.public || row.isPublic ? <NTag type="success">公开</NTag> : <NTag type="warning">私有</NTag>)
     },
@@ -119,7 +120,7 @@ const { columns, columnChecks, data, getData, loading } = useTable({
       key: 'createdAt',
       title: '上传时间',
       width: 100,
-      render: row => dayjs(row.createdAt).format('YYYY-MM-DD')
+      render: row => (row.createdAt ? dayjs(row.createdAt).format('YYYY-MM-DD') : '—')
     },
     {
       key: 'operate',
@@ -187,7 +188,7 @@ async function getList() {
       const index = tasks.value.findIndex(task => task.fileMd5 === item.fileMd5);
       // 如果找到匹配项，则更新其状态
       if (index !== -1) {
-        tasks.value[index].status = UploadStatus.Completed;
+        Object.assign(tasks.value[index], item);
         console.log(`[知识库] 更新现有任务[${index}]:`, {
           fileName: item.fileName,
           fileMd5: item.fileMd5
@@ -260,7 +261,7 @@ function handleSearch() {
 
 // 渲染上传状态
 function renderStatus(status: UploadStatus, percentage: number) {
-  if (status === UploadStatus.Completed) return <NTag type="success">已完成</NTag>;
+  if (status === UploadStatus.Completed) return <NTag type="success">已上传</NTag>;
   else if (status === UploadStatus.Break) return <NTag type="error">上传中断</NTag>;
   return <NProgress percentage={percentage} processing />;
 }
@@ -327,18 +328,23 @@ async function onBeforeUpload(
 
 <template>
   <div class="min-h-500px flex-col-stretch gap-16px overflow-hidden lt-sm:overflow-auto">
-    <NCard title="文件列表" :bordered="false" size="small" class="sm:flex-1-hidden card-wrapper">
+    <header class="library-header">
+      <div>
+        <h1>知识库</h1>
+        <p>上传文档供检索与问答使用，并为每份文档设置可见范围。</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <NButton secondary type="primary" @click="handleSearch">检索文档</NButton>
+        <NButton type="primary" :aria-expanded="uploadVisible" @click="handleUpload">
+          <template #icon><icon-ic-round-plus /></template>
+          上传文档
+        </NButton>
+      </div>
+    </header>
+    <UploadDialog v-model:visible="uploadVisible" />
+    <NCard title="文档列表" :bordered="false" size="small" class="sm:flex-1-hidden card-wrapper">
       <template #header-extra>
-        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" @add="handleUpload" @refresh="getList">
-          <template #prefix>
-            <NButton size="small" ghost type="primary" @click="handleSearch">
-              <template #icon>
-                <icon-ic-round-search class="text-icon" />
-              </template>
-              检索知识库
-            </NButton>
-          </template>
-        </TableHeaderOperation>
+        <TableHeaderOperation v-model:columns="columnChecks" :loading="loading" :addable="false" @refresh="getList" />
       </template>
       <NDataTable
         striped
@@ -349,12 +355,13 @@ async function onBeforeUpload(
         :scroll-x="962"
         :loading="loading"
         remote
-        :row-key="row => row.id"
+        :row-key="row => row.fileMd5"
         :pagination="false"
         class="sm:h-full"
-      />
+      >
+        <template #empty>暂无文档。上传第一份文档后即可在此查看进度。</template>
+      </NDataTable>
     </NCard>
-    <UploadDialog v-model:visible="uploadVisible" />
     <SearchDialog v-model:visible="searchVisible" />
     
     <!-- 文件预览弹窗 -->
@@ -370,8 +377,28 @@ async function onBeforeUpload(
 </template>
 
 <style scoped lang="scss">
-.file-list-container {
-  transition: width 0.3s ease;
+.library-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid rgb(var(--primary-color) / 24%);
+  border-radius: 12px;
+  background: linear-gradient(110deg, rgb(var(--primary-color) / 14%), rgb(var(--primary-color) / 3%));
+}
+
+.library-header h1 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.library-header p {
+  margin: 8px 0 0;
+  line-height: 1.5;
 }
 
 :deep() {

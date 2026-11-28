@@ -1,3 +1,4 @@
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="ts">
 import { NScrollbar } from 'naive-ui';
 import { VueMarkdownItProvider } from 'vue-markdown-shiki';
@@ -8,6 +9,7 @@ defineOptions({
 });
 
 const chatStore = useChatStore();
+const appStore = useAppStore();
 const { list, sessionId } = storeToRefs(chatStore);
 
 const loading = ref(false);
@@ -33,21 +35,31 @@ const params = computed(() => {
   };
 });
 
-watchEffect(() => {
-  getList();
-});
+watch(
+  params,
+  async (currentParams, _, onCleanup) => {
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    const currentMessages = list.value;
+    const messageCount = currentMessages.length;
 
-async function getList() {
-  loading.value = true;
-  const { error, data } = await request<Api.Chat.Message[]>({
-    url: 'users/conversation',
-    params: params.value
-  });
-  if (!error) {
-    list.value = data;
-  }
-  loading.value = false;
-}
+    loading.value = true;
+    try {
+      const { error, data } = await request<Api.Chat.Message[]>({
+        url: 'users/conversation',
+        params: currentParams
+      });
+      if (active && !error && list.value === currentMessages && currentMessages.length === messageCount) {
+        list.value = data;
+      }
+    } finally {
+      if (active) loading.value = false;
+    }
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
   chatStore.scrollToBottom = scrollToBottom;
@@ -57,9 +69,9 @@ onMounted(() => {
 <template>
   <Suspense>
     <NScrollbar ref="scrollbarRef" class="h-0 flex-auto">
-      <Teleport defer to="#header-extra">
-        <div class="px-10">
-          <NForm :model="params" label-placement="left" :show-feedback="false" inline>
+      <Teleport defer to="#header-extra" :disabled="appStore.isMobile">
+        <div class="px-10 lt-sm:mb-3 lt-sm:px-0">
+          <NForm :model="params" label-placement="left" :show-feedback="false" :inline="!appStore.isMobile">
             <NFormItem label="时间">
               <NDatePicker v-model:value="range" type="daterange" />
             </NFormItem>

@@ -1,3 +1,4 @@
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="ts">
 import { useFullscreen } from '@vueuse/core';
 import { useAppStore } from '@/store/modules/app';
@@ -29,7 +30,7 @@ const isDev = import.meta.env.DEV;
 </script>
 
 <template>
-  <DarkModeContainer class="ml-12 h-full flex-y-center justify-between bg-transparent">
+  <DarkModeContainer class="ml-12 h-full flex-y-center justify-between bg-transparent lt-sm:ml-0">
     <div id="header-extra" class="h-full flex-col justify-center rd-full bg-container shadow-2xl"></div>
     <!-- <GlobalLogo v-if="showLogo" class="h-full" :style="{ width: themeStore.sider.width + 'px' }" /> -->
     <MenuToggler
@@ -43,7 +44,7 @@ const isDev = import.meta.env.DEV;
       <GlobalBreadcrumb v-if="!appStore.isMobile" class="ml-12px" />
     </div>
 -->
-    <div class="h-full flex-y-center justify-end rd-full bg-container px-8 shadow-2xl">
+    <div class="h-full flex-y-center justify-end rd-full bg-container px-8 shadow-2xl lt-sm:px-2">
       <GlobalSearch />
       <FullScreen v-if="!appStore.isMobile" :full="isFullscreen" @click="toggle" />
       <LangSwitch

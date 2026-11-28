@@ -1,3 +1,4 @@
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="ts">
 import { uploadAccept } from '@/constants/common';
 
@@ -56,16 +57,8 @@ function onUpdate(option: unknown) {
 </script>
 
 <template>
-  <NModal
-    v-model:show="visible"
-    preset="dialog"
-    title="文件上传"
-    :show-icon="false"
-    :mask-closable="false"
-    class="w-500px!"
-    @positive-click="handleSubmit"
-  >
-    <NForm ref="formRef" :model="model" :rules="rules" label-placement="left" :label-width="100" mt-10>
+  <NCard v-if="visible" title="上传文档" size="small" :bordered="false" class="card-wrapper">
+    <NForm ref="formRef" :model="model" :rules="rules" label-placement="left" :label-width="90" class="max-w-520px">
       <NFormItem v-if="authStore.isAdmin" label="组织标签" path="orgTag">
         <OrgTagCascader v-model:value="model.orgTag" @change="onUpdate" />
       </NFormItem>
@@ -80,7 +73,7 @@ function onUpdate(option: unknown) {
         />
       </NFormItem>
 
-      <NFormItem label="是否公开" path="isPublic">
+      <NFormItem label="可见范围" path="isPublic">
         <NRadioGroup v-model:value="model.isPublic" name="radiogroup">
           <NSpace :size="16">
             <NRadio :value="true">公开</NRadio>
@@ -88,7 +81,7 @@ function onUpdate(option: unknown) {
           </NSpace>
         </NRadioGroup>
       </NFormItem>
-      <NFormItem label="标签描述" path="fileList">
+      <NFormItem label="文件" path="fileList">
         <NUpload
           v-model:file-list="model.fileList"
           :accept="uploadAccept"
@@ -96,17 +89,17 @@ function onUpdate(option: unknown) {
           :multiple="false"
           :default-upload="false"
         >
-          <NButton>上传文件</NButton>
+          <NButton>选择文件</NButton>
         </NUpload>
       </NFormItem>
     </NForm>
-    <template #action>
-      <NSpace :size="16">
+    <template #footer>
+      <NSpace :size="16" justify="end">
         <NButton @click="close">取消</NButton>
-        <NButton type="primary" @click="handleSubmit">保存</NButton>
+        <NButton type="primary" :loading="loading" @click="handleSubmit">开始上传</NButton>
       </NSpace>
     </template>
-  </NModal>
+  </NCard>
 </template>
 
 <style scoped></style>

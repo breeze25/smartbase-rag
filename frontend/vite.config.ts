@@ -35,7 +35,6 @@ export default defineConfig(configEnv => {
     server: {
       host: '127.0.0.1',
       port: 9527,
-      open: true,
       proxy: createViteProxy(viteEnv, enableProxy),
 
     },

@@ -51,7 +51,7 @@ const handleSend = async () => {
       cancelAgentRequest();
       return;
     }
-    const { error, data } = await request<Api.Chat.Token>({ url: 'chat/websocket-token', baseURL: 'proxy-api' });
+    const { error, data } = await request<Api.Chat.Token>({ url: '/chat/websocket-token' });
     if (error) return;
 
     chatStore.wsSend(JSON.stringify({ type: 'stop', _internal_cmd_token: data.cmdToken }));
@@ -106,6 +106,13 @@ const handleSend = async () => {
 };
 
 const inputRef = ref();
+const sampleQuestions = ['这份资料的主要结论是什么？', '请列出文档中的操作步骤并注明来源。'];
+
+function selectQuestion(question: string) {
+  input.value.message = question;
+  nextTick(() => inputRef.value?.focus());
+}
+
 // 手动插入换行符（确保所有浏览器兼容）
 const insertNewline = () => {
   const textarea = inputRef.value;
@@ -126,7 +133,7 @@ const insertNewline = () => {
 // ctrl + enter 换行
 // enter 发送
 const handShortcut = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') {
+  if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
 
     if (!e.shiftKey && !e.ctrlKey) {
@@ -138,24 +145,30 @@ const handShortcut = (e: KeyboardEvent) => {
 
 <template>
   <div class="relative w-full b-1 b-#1c1c1c20 bg-#fff p-4 card-wrapper dark:bg-#1c1c1c">
+    <div v-if="!list.length && !input.message" class="mb-3 flex flex-wrap gap-2">
+      <NButton v-for="question in sampleQuestions" :key="question" size="small" secondary @click="selectQuestion(question)">
+        {{ question }}
+      </NButton>
+    </div>
     <textarea
       ref="inputRef"
       v-model.trim="input.message"
-      placeholder="给 智域 发送消息"
+      aria-label="向知识库提问"
+      placeholder="输入问题，例如：这份资料的主要结论是什么？"
       class="min-h-10 w-full cursor-text resize-none b-none bg-transparent color-#333 caret-[rgb(var(--primary-color))] outline-none dark:color-#f1f1f1"
       @keydown="handShortcut"
     />
-    <div class="flex items-center justify-between pt-2">
-      <div class="flex items-center text-18px color-gray-500">
-        <NText class="text-14px">连接状态：</NText>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+      <div v-if="!agentMode" class="flex items-center text-18px color-gray-500">
+        <NText class="text-14px">流式连接：</NText>
         <icon-eos-icons:loading v-if="wsStatus === 'CONNECTING'" class="color-yellow" />
         <icon-fluent:plug-connected-checkmark-20-filled v-else-if="wsStatus === 'OPEN'" class="color-green" />
         <icon-tabler:plug-connected-x v-else class="color-red" />
       </div>
-      <div class="flex items-center gap-2">
+      <div class="ml-auto flex items-center gap-2">
         <NText class="text-14px">知识库 Agent</NText>
         <NSwitch v-model:value="agentMode" :disabled="isSending" aria-label="知识库 Agent" />
-        <NButton :disabled="sendDisabled" strong circle type="primary" @click="handleSend">
+        <NButton :disabled="sendDisabled" :aria-label="isSending ? '停止生成' : '发送问题'" strong circle type="primary" @click="handleSend">
           <template #icon>
             <icon-material-symbols:stop-rounded v-if="isSending" />
             <icon-guidance:send v-else />

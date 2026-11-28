@@ -1,4 +1,6 @@
+// Modified for the SmartBase release. See ATTRIBUTION.md for attribution.
 import { useWebSocket } from '@vueuse/core';
+import { getServiceBaseURL } from '@/utils/service';
 
 export const useChatStore = defineStore(SetupStoreId.Chat, () => {
   const conversationId = ref<string>('');
@@ -9,6 +11,9 @@ export const useChatStore = defineStore(SetupStoreId.Chat, () => {
   const store = useAuthStore();
 
   const sessionId = ref<string>(''); // WebSocket session ID
+  const useProxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
+  const { otherBaseURL } = getServiceBaseURL(import.meta.env, useProxy);
+  const wsBaseURL = (otherBaseURL.ws || '').replace(/\/$/, '');
 
   const {
     status: wsStatus,
@@ -16,7 +21,7 @@ export const useChatStore = defineStore(SetupStoreId.Chat, () => {
     send: wsSend,
     open: wsOpen,
     close: wsClose
-  } = useWebSocket(`/proxy-ws/chat/${store.token}`, {
+  } = useWebSocket(`${wsBaseURL}/chat/${store.token}`, {
     autoReconnect: true
   });
 

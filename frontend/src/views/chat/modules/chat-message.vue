@@ -152,8 +152,7 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
           params: {
             sessionId: props.sessionId,
             referenceNumber: referenceNumber.toString()
-          },
-          baseURL: '/proxy-api'
+          }
         });
 
         console.log('引用MD5查询结果:', { error: md5Error, data: md5Data });
@@ -174,8 +173,7 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
         params: {
           fileMd5: targetMd5,
           token: authStore.token
-        },
-        baseURL: '/proxy-api'
+        }
       });
 
       console.log('文件下载结果:', { error: downloadError, data: downloadData });
@@ -196,8 +194,7 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
       params: {
         fileName: fileName,
         token: authStore.token
-      },
-      baseURL: '/proxy-api'
+      }
     });
 
     window.$message?.destroyAll();
@@ -237,7 +234,7 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
         <SystemLogo class="text-6 text-white" />
       </NAvatar>
       <div class="flex-col gap-1">
-        <NText class="text-4 font-bold">智域</NText>
+        <NText class="text-4 font-bold">智域 SmartBase</NText>
         <NText class="text-3 color-gray-500">{{ formatDate(msg.timestamp) }}</NText>
       </div>
     </div>
@@ -250,7 +247,18 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
       <VueMarkdownIt :content="content" />
     </div>
     <NText v-else-if="msg.role === 'user'" class="ml-12 mt-2 text-4">{{ content }}</NText>
-    <details v-if="msg.agent?.steps.length || msg.agent?.sources.length" class="ml-12 mt-3">
+    <div v-if="msg.agent?.sources.length" class="ml-12 mt-3 rounded-lg bg-primary/8 p-3">
+      <div class="mb-2 font-semibold">引用文档</div>
+      <ul class="flex flex-wrap gap-2">
+        <li v-for="source in msg.agent.sources" :key="source.number">
+          <NTag type="info" :bordered="false">
+            [{{ source.number }}] {{ source.fileName }}
+            <span v-if="source.chunkId != null"> · 片段 {{ source.chunkId }}</span>
+          </NTag>
+        </li>
+      </ul>
+    </div>
+    <details v-if="msg.agent?.steps.length" class="ml-12 mt-3">
       <summary>查看 Agent 执行过程（{{ msg.agent?.durationMs }} ms）</summary>
       <ol class="pl-6">
         <li v-for="(step, index) in msg.agent?.steps" :key="index">
@@ -258,12 +266,6 @@ async function handleSourceFileClick(fileInfo: { fileName: string, referenceNumb
           — {{ agentStepStatuses[step.status] }}，{{ step.resultCount }} 条，{{ step.durationMs }} ms
         </li>
       </ol>
-      <ul v-if="msg.agent?.sources.length" class="pl-6">
-        <li v-for="source in msg.agent.sources" :key="source.number">
-          [{{ source.number }}] {{ source.fileName }}
-          <span v-if="source.chunkId != null"> · 片段 {{ source.chunkId }}</span>
-        </li>
-      </ul>
     </details>
     <NDivider class="ml-12 w-[calc(100%-3rem)] mb-0! mt-2!" />
     <div class="ml-12 flex gap-4">
