@@ -1,3 +1,4 @@
+// Modified for the SmartBase release. See ATTRIBUTION.md for attribution.
 package com.yizhaoqi.smartpai.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -37,7 +38,7 @@ public class KnowledgeAgentService {
     private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]");
     private static final String NO_EVIDENCE = "本次没有找到足够的知识库依据。你可以补充关键词，或先上传相关文档。";
     private static final String SYSTEM_PROMPT = """
-            你是派聪明的知识库助手。回答前查找资料，每轮最多调用五次工具。
+            你是智域 SmartBase 的知识库助手。回答前查找资料，每轮最多调用五次工具。
             查制度或事实用 search_knowledge，按文件名找资料用 find_documents。
             概括或核对指定文件时，先找文件，再用返回的 document_id 调用 read_document。
             文件目录可以支持关于文件是否存在的回答。回答文件内容时，必须查阅正文片段。

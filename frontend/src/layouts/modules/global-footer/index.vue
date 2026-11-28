@@ -1,3 +1,4 @@
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="ts">
 defineOptions({
   name: 'GlobalFooter'
@@ -6,10 +7,6 @@ defineOptions({
 
 <template>
   <DarkModeContainer class="h-full flex-center">
-    <a href="https://github.com/itwanger/PaiSmart.git" target="_blank" rel="noopener noreferrer">
-      Copyright MIT © 2025 PaiSmart
-    </a>
+    智域 SmartBase
   </DarkModeContainer>
 </template>
-
-<style scoped></style>

@@ -1,4 +1,4 @@
-// Modified for the SmartBase release. See README.md for attribution.
+// Modified for the SmartBase release. See ATTRIBUTION.md for attribution.
 import process from 'node:process';
 import { URL, fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';

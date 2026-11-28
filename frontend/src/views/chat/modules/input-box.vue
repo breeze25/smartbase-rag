@@ -1,4 +1,4 @@
-<!-- Modified for the SmartBase release. See README.md for attribution. -->
+<!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
 <script setup lang="ts">
 const chatStore = useChatStore();
 const { input, list, wsStatus, wsData } = storeToRefs(chatStore);

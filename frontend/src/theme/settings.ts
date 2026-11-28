@@ -1,4 +1,4 @@
-// Modified for the SmartBase release. See README.md for attribution.
+// Modified for the SmartBase release. See ATTRIBUTION.md for attribution.
 /** Default theme settings */
 export const themeSettings: App.Theme.ThemeSetting = {
   themeScheme: 'auto',

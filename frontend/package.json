@@ -3,10 +3,6 @@
   "type": "module",
   "version": "1.3.13",
   "description": "SmartBase RAG web application",
-  "author": {
-    "name": "PaiSmart",
-    "url": "https://github.com/itwanger/PaiSmart.git"
-  },
   "license": "MIT",
   "homepage": "https://github.com/breeze25/smartbase-rag",
   "repository": {
@@ -20,8 +16,7 @@
     "rag",
     "llm",
     "chat",
-    "itwanger",
-    "pai-smart"
+    "knowledge-base"
   ],
   "engines": {
     "node": ">=18.20.0",
@@ -118,5 +113,5 @@
     "pre-commit": "cd frontend && pnpm typecheck && pnpm lint && git diff --exit-code"
   },
   "website": "https://github.com/breeze25/smartbase-rag",
-  "_releaseNotice": "Modified for the SmartBase release. See README.md for attribution."
+  "_releaseNotice": "Modified for the SmartBase release. See ATTRIBUTION.md for attribution."
 }

@@ -1,4 +1,4 @@
-// Modified for the SmartBase release. See README.md for attribution.
+// Modified for the SmartBase release. See ATTRIBUTION.md for attribution.
 const local: App.I18n.Schema = {
   system: {
     title: '智域',

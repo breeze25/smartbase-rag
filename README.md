@@ -21,7 +21,3 @@ Java 17、Spring Boot 3、MySQL、Redis、Kafka、MinIO、Elasticsearch 8、Apac
 2. 在 `docs` 目录执行 `docker compose up -d` 启动依赖。首次启动 Elasticsearch 时需要下载 IK 插件。
 3. 将 `docs/.env` 的同名变量载入当前终端环境，再从仓库根目录执行 `mvn spring-boot:run`。默认服务地址为 `http://localhost:8080`。
 4. 进入 `frontend`，依次执行 `pnpm install` 与 `pnpm dev`，打开 `http://127.0.0.1:9527`。
-
-## 来源与许可
-
-保留 PaiSmart 原项目许可和贡献署名。详见 [ATTRIBUTION.md](ATTRIBUTION.md) 和 [LICENSE](LICENSE)。

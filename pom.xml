@@ -11,9 +11,9 @@
     <groupId>com.yizhaoqi</groupId>
     <artifactId>smartbase-rag</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <!-- Modified for the SmartBase release. See README.md for attribution. -->
+    <!-- Modified for the SmartBase release. See ATTRIBUTION.md for attribution. -->
     <name>SmartBase RAG</name>
-    <description>SmartPAI</description>
+    <description>SmartBase RAG knowledge base</description>
     <url/>
     <licenses>
         <license/>
